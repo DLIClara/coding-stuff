@@ -237,8 +237,13 @@ int main() {
             } 
             if (destination == 'C') {
                 printf("Welcome to our Pokemon Center!\nWe heal your Pokemon back to perfect health!\nShall we heal your Pokemon");
-                printf("Ok. I'll take your Pokemon for a few seconds");
-                printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!");
+                printf("Ok. I'll take your Pokemon for a few seconds\n");
+                for (int i = 0; i < partyCount; i++) {
+                    party[i].hp = party[i].maxHp;
+                }
+                hp = party[activePokemon].hp;
+                maxHp = party[activePokemon].maxHp;
+                printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!\n");
             } 
             if (destination == '^' && rand() % 100 < 40){
 
@@ -299,8 +304,8 @@ int main() {
                         }
                     } 
                     else if (battleChoice == 5) {
-                            printf("Got away safely!\n");
-                            break;
+                        printf("Got away safely!\n");
+                        break;
                     }
                 }
                 if (wildHp <= 0){
