@@ -5,24 +5,6 @@
 #define ROWS 11
 #define COLUMN 10
 
-struct Pokemon {
-    int species;
-    int level;
-    int xp;
-    int maxhp;
-    int hp;
-    int atk;
-}
-;
-struct Player {
-    int balls;
-    int potions;
-    int py;
-    int px;
-};
-
-enum Type{Fire, Water, Grass, Normal};
-
 char map[ROWS][COLUMN] = {
     {'#','#','#','#','#','#','#','#','#','#'},
     {'#','.','.','.','.','.','.','.','L','#'},
@@ -39,9 +21,62 @@ char map[ROWS][COLUMN] = {
 
 
 int main() {
+    char playerName[32];
+    char rivalName[32];
     int pX = 1;
     int pY = 9;
     char walkInput; 
+    int mainMenu;
+    int pokeChoice;
+
+    printf("MAIN MENU\n1) START GAME\n2) LOAD GAME\n3) QUIT GAME\n");
+    scanf("%d", &mainMenu);
+    if(mainMenu == 1){
+        printf("Proffesor Oak: Hello there! Welcome to the world of POKEMON! My name is OAK!\nProffesor Oak: People call me the POKEMON PROF!\n");
+        printf("Proffesor Oak: This world is inhabited by creatures called POKEMON!\nProffesor Oak: For some people, POKEMON are pets. Others use them for fights.\nProffesor Oak: Myself... I study POKEMON as a profession.\n");
+        printf("Proffesor Oak: First, what is your name?");
+        scanf("%s", playerName);
+        printf("Proffesor Oak: Right! So your name is %s!\n", playerName);
+        printf("Proffesor Oak: This is my grandson. He's been your rival since you were a baby.\nProffesor Oak: ...Erm, what is his name again?\n");
+        scanf("%s", rivalName);
+        printf("Proffesor Oak: That's right! I remember now! His name is %s\n", rivalName);
+        printf("Proffesor Oak: %s! Your very own POKEMON legend is about to unfold!\nProffesor Oak: A world of dreams and adventures with POKEMON awaits! Let's go!\n", playerName);
+        printf("%s: Gramps! I'm fed up with waiting!\n", rivalName );
+        printf("Proffesor Oak: %s? Let me think... Oh, that's right, I told you to come! Just wait!\n", rivalName);
+        printf("Proffesor Oak: Here, %s! There are 3 POKEMON here! Haha! They are inside the POKE BALLS.\nProffesor Oak: When I was young, I was a serious POKEMON trainer.\nProffesor Oak: In my old age, I have only 3 left, but you can have one!\nChoose!\n", playerName);
+        printf("1. Bulbasaur\n2. Charmander\n3. Squirtle\n");
+        scanf("%d", &pokeChoice);
+        if(pokeChoice == 1){ 
+            printf("Proffesor Oak: This POKEMON is really energetic!\n");
+            printf("%s: I'll take this one, then!\n", rivalName);
+        }
+        else if(pokeChoice == 2){
+            printf("Proffesor Oak: This POKEMON is really energetic!\n");
+            printf("%s: I'll take this one, then\n!", rivalName);
+        }
+        else if(pokeChoice == 3){
+            printf("Proffesor Oak: This POKEMON is really energetic!\n");
+            printf("%s: I'll take this one, then!\n", rivalName);
+        }else{
+            printf("???");
+        }
+    }
+    else if(mainMenu == 2){
+        printf("not yet");
+    }
+    else if(mainMenu == 3){
+        printf("not yet");
+        return 0;
+    }
+    else{
+        printf("invalid menu");
+    }
+
+
+
+
+
+
 
     while(1){
 
@@ -56,6 +91,7 @@ int main() {
             printf("\n");
         }
 
+        printf("P = Player . = grass ^ = Tall grass(Wild Pokemon) W = water L = Leader C = Poke-center\n");
         printf("Enter Movement: ");
         scanf(" %c", &walkInput);
 
@@ -85,12 +121,14 @@ int main() {
 
                 pX = newX;
                 pY = newY;
-            }
-            if (destination == 'L') {
-                printf("\nCONGRATS! You found L!\n");
+            } else if (destination == 'L') {
+                printf("\nyour rival ig!\n");
             } else if (destination == 'C') {
-                printf("\nCOOL! You found C!\n");
-                printf("Press Enter to continue...");
+                printf("Welcome to our Pokemon Center!\nWe heal your Pokemon back to perfect health!\nShall we heal your Pokemon");
+                printf("Ok. I'll take your Pokemon for a few seconds");
+                printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!")
+            } else if (destination == '^' && rand() % 100 < 40){
+                printf("Wild Pokemon")
             }
 
         }
