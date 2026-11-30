@@ -84,6 +84,61 @@ void getMoves(char name[], char moves[4][32], int damage[4]) {
     damage[2] = 25;
     damage[3] = 30;
 }
+
+int switchPokemon(Pokemon party[], int partyCount, int activePokemon){
+    int choice;
+
+    printf("\n===== YOUR POKEMON PARTY =====\n");
+
+    for (int i = 0; i < partyCount; i++) {
+
+        printf("%d) %s | HP: %d/%d",
+               i + 1,
+               party[i].name,
+               party[i].hp,
+               party[i].maxHp);
+
+        if (i == activePokemon) {
+            printf(" [ACTIVE]");
+        }
+
+        if (party[i].hp <= 0) {
+            printf(" [FAINTED]");
+        }
+
+        printf("\n");
+    }
+
+    printf("0) Cancel\n");
+    printf("Choose Pokemon: ");
+    scanf("%d", &choice);
+
+    if (choice == 0) {
+        return activePokemon;
+    }
+
+    if (choice < 1 || choice > partyCount) {
+        printf("Invalid Pokemon!\n");
+        return activePokemon;
+    }
+
+    if (party[choice - 1].hp <= 0) {
+        printf("This Pokemon has fainted!\n");
+        return activePokemon;
+    }
+
+    if (choice - 1 == activePokemon) {
+        printf("This Pokemon is already active!\n");
+        return activePokemon;
+    }
+
+    activePokemon = choice - 1;
+
+    printf("Go! %s!\n", party[activePokemon].name);
+
+    return activePokemon;
+}
+
 char map[ROWS][COLUMN] = {
     {'#','#','#','#','#','#','#','#','#','#'},
     {'#','.','.','.','.','.','.','.','L','#'},
@@ -187,7 +242,8 @@ int main() {
             printf("\n");
         }
 
-        printf("HP: %d/%d | ATK: %d | Wins: %d\n", hp, maxHp, atk, wins);
+        printf("Active Pokemon: %s\n", party[activePokemon].name);
+        printf("HP: %d/%d | ATK: %d | Wins: %d | Pokeballs: %d\n", hp, maxHp, atk, wins, pokeballs);
         printf("P = Player . = grass ^ = Tall grass(Wild Pokemon) W = water L = Leader C = Poke-center\n");
         printf("Enter Movement: ");
         scanf(" %c", &walkInput);
@@ -226,12 +282,11 @@ int main() {
             continue;
         }
         else if (walkInput == 'b' || walkInput == 'B'){
-            party[0].hp = hp;
-            for (int i = 0; i < partyCount; i++){
-                printf("%d) %s | HP: %d/%d | ATK: %d\n", i+1, party[i].name, party[i].hp, party[i].maxHp, party[i].atk);
-            }
-            printf("\nPokemon: %d/%d\n", partyCount, MAX_PARTY);
-            printf("Poke Balls: %d\n\n", pokeballs);
+            party[activePokemon].hp = hp;
+            activePokemon = switchPokemon(party, partyCount, activePokemon);
+            hp = party[activePokemon].hp;
+            maxHp = party[activePokemon].maxHp;
+            atk = party[activePokemon].atk;
             continue;
         }
 
@@ -290,6 +345,7 @@ int main() {
 
                     printf("5) Run\n");
                     printf("6) Throw Pokeball (%d remaining)\n", pokeballs);
+                    printf("7) Switch Pokemon\n");
 
                     printf("Choose action: ");
                     scanf("%d", &battleChoice);
@@ -308,13 +364,10 @@ int main() {
                         }
                         printf("It dealt %d damage!\n", damage);
                         if (wildHp > 0) {
-                            if (strcmp(moves[battleChoice - 1], "Sleep Powder") == 0) {
-                                    printf("%s fell asleep!\n", wildName);
-                            } else{
-                                hp -= wildAtk;
+                            
+                            hp -= wildAtk;
 
-                                printf("%s attacked for %d damage!\n", wildName, wildAtk);
-                            }
+                            printf("%s attacked for %d damage!\n", wildName, wildAtk);
                         }
                     } 
                     else if (battleChoice == 5) {
@@ -350,7 +403,25 @@ int main() {
                             hp -= wildAtk;
                             printf("%s attacked for %d damge!\n", wildName, wildAtk);
                         }
+                    } else if (battleChoice == 7){
+                        int previousPokemon = activePokemon;
+
+                        party[activePokemon].hp = hp;
+
+                        activePokemon = switchPokemon(party, partyCount, activePokemon);
+
+                        hp = party[activePokemon].hp;
+                        maxHp = party[activePokemon].maxHp;
+                        atk = party[activePokemon].atk;
+
+                        if (previousPokemon != activePokemon) {
+
+                            hp -= wildAtk;
+
+                            printf("%s attacked your new Pokemon for %d damage!\n", wildName, wildAtk);
+                        }
                     }
+                    
                 }
                 if (caught == 1){
                     printf("Pokemon succesfully captured\n");
