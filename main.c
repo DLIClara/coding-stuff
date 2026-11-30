@@ -20,6 +20,69 @@ typedef struct {
     int atk;
 } Pokemon;
 
+typedef struct {
+    char playerName[32];
+    char rivalName[32];
+
+    int pX;
+    int pY;
+    int pokeChoice;
+
+    Pokemon party[MAX_PARTY];
+
+    int partyCount;
+    int activePokemon;
+    int pokeballs;
+    int wins;
+
+    int rivalDefeated;
+    char rivalPokemon[32];
+
+    int historyCount;
+    char commandHistory[MAX_HISTORY];
+
+} SaveData;
+
+void saveGame(SaveData *data) {
+
+    FILE *file = fopen("savegame.dat", "wb");
+
+    if (file == NULL) {
+        printf("Failed to save game!\n");
+        return;
+    }
+    printf("\nGame saved successfully!\n");
+}
+
+int loadGame(SaveData *data) {
+
+    FILE *file = fopen("savegame.dat", "rb");
+
+    if (file == NULL) {
+        printf("No saved game found!\n");
+        return 0;
+    }
+
+    int success = fread(data, sizeof(SaveData), 1, file);
+
+    fclose(file);
+
+    if (data->partyCount < 1 ||
+        data->partyCount > MAX_PARTY ||
+        data->activePokemon < 0 ||
+        data->activePokemon >= data->partyCount ||
+        data->pX < 1 || data->pX >= COLUMN - 1 ||
+        data->pY < 1 || data->pY >= ROWS - 1) {
+
+        printf("Invalid save data!\n");
+        return 0;
+    }
+
+    printf("\nGame loaded successfully!\n");
+
+    return 1;
+}
+
 void getMoves(char name[], char moves[4][32], int damage[4]) {
 
     if (strcmp(name, "Bulbasaur") == 0) {
@@ -256,7 +319,40 @@ int main() {
         printf("You received %s and 10 Poke Balls!\n", party[0].name);
     }
     else if(mainMenu == 2){
-        printf("not yet\n");
+        SaveData data;
+
+        if (loadGame(&data) == 0) {
+            return 0;
+        }
+
+        strcpy(playerName, data.playerName);
+        strcpy(rivalName, data.rivalName);
+
+
+        pX = data.pX;
+        pY = data.pY;
+
+        pokeChoice = data.pokeChoice;
+
+        partyCount = data.partyCount;
+        activePokemon = data.activePokemon;
+
+        for (int i = 0; i < partyCount; i++) {
+            party[i] = data.party[i];
+        }
+
+        pokeballs = data.pokeballs;
+        wins = data.wins;
+
+        rivalDefeated = data.rivalDefeated;
+        strcpy(rivalPokemon, data.rivalPokemon);
+
+        hp = party[activePokemon].hp;
+        maxHp = party[activePokemon].maxHp;
+        atk = party[activePokemon].atk;
+
+        printf("\nWelcome back, %s!\n", playerName);
+
     }
     else if(mainMenu == 3){
         printf("Thanks for playing!\n");
@@ -325,6 +421,35 @@ int main() {
             hp = party[activePokemon].hp;
             maxHp = party[activePokemon].maxHp;
             atk = party[activePokemon].atk;
+            continue;
+        }else if (walkInput == 'v' || walkInput == 'V'){
+            SaveData data = {0};
+
+            party[activePokemon].hp = hp;
+
+        strcpy(data.playerName, playerName);
+        strcpy(data.rivalName, rivalName);
+
+            data.pX = pX;
+            data.pY = pY;
+
+            data.pokeChoice = pokeChoice;
+
+            data.partyCount = partyCount;
+            data.activePokemon = activePokemon;
+
+            for (int i = 0; i < partyCount; i++) {
+                data.party[i] = party[i];
+            }
+
+            data.pokeballs = pokeballs;
+            data.wins = wins;
+
+            data.rivalDefeated = rivalDefeated;
+            strcpy(data.rivalPokemon, rivalPokemon);
+
+            saveGame(&data);
+
             continue;
         }
 
