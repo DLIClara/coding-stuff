@@ -276,7 +276,7 @@ int main() {
                     scanf("%d", &battleChoice);
                     if (battleChoice >= 1 && battleChoice <= 4) {
 
-                        int damage = moveDamage[battleChoice - 1];
+                        int damage = moveDamage[battleChoice - 1] * atk /20;
 
                         printf("%s used %s!\n", party[activePokemon].name, moves[battleChoice - 1]);
                         if (rand() % 4 == 0) {
