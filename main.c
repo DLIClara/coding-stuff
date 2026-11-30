@@ -6,6 +6,10 @@
 #define ROWS 11
 #define COLUMN 10
 #define MAX_PARTY 6
+#define MAX_HISTORY 10
+
+char commandHistory[MAX_HISTORY];
+int historyCount = 0;
 
 int activePokemon = 0;
 
@@ -153,6 +157,32 @@ char map[ROWS][COLUMN] = {
     {'#','#','#','#','#','#','#','#','#','#'}
 };
 
+void addCommand(char command) {
+    if (historyCount < MAX_HISTORY) {
+        commandHistory[historyCount] = command;
+        historyCount++;
+    } 
+    else {
+        for (int i = 0; i < MAX_HISTORY - 1; i++) {
+            commandHistory[i] = commandHistory[i + 1];
+        }
+
+        commandHistory[MAX_HISTORY - 1] = command;
+    }
+}
+
+void showHistory() {
+    if (historyCount == 0) {
+        printf("No previous commands.\n");
+        return;
+    }
+
+    for (int i = 0; i < historyCount; i++) {
+        printf("%d) %c\n", i + 1, commandHistory[i]);
+    }
+
+}
+
 
 int main() {
     char playerName[32];
@@ -298,6 +328,20 @@ int main() {
             continue;
         }
 
+        if (walkInput == 'h' || walkInput == 'H') {
+            showHistory();
+            continue;
+        }
+
+        if (walkInput == 'w' || walkInput == 'W' ||
+            walkInput == 'a' || walkInput == 'A' ||
+            walkInput == 's' || walkInput == 'S' ||
+            walkInput == 'd' || walkInput == 'D' ||
+            walkInput == '3') {
+
+            addCommand(walkInput);
+        }
+
         if (newX >= 0 && newX < COLUMN && newY >= 0 && newY < ROWS) {
 
             char destination = map[newY][newX];
@@ -392,6 +436,9 @@ int main() {
 
                     printf("Choose action: ");
                     scanf("%d", &battleChoice);
+                    if (battleChoice >= 1 && battleChoice <= 5) {
+                        addCommand(battleChoice + '0');
+                    }
                     if (battleChoice >= 1 && battleChoice <= 4) {
 
                         int damage = moveDamage[battleChoice - 1] * atk /20;
