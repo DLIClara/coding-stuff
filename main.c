@@ -116,6 +116,8 @@ int main() {
     int mainMenu;
     int pokeChoice;
     Pokemon party[MAX_PARTY];
+    int pokeballs = 10;
+
     srand(time(NULL));
 
     printf("MAIN MENU\n1) START GAME\n2) LOAD GAME\n3) QUIT GAME\n");
@@ -223,6 +225,9 @@ int main() {
 
             continue;
         }
+        else if (walkInput == 'b' || walkInput == 'B'){
+
+        }
 
         if (newX >= 0 && newX < COLUMN && newY >= 0 && newY < ROWS) {
 
@@ -265,6 +270,7 @@ int main() {
                 int wildHp = wildMaxHp;
                 int wildAtk = 15;
                 int battleChoice = 0;
+                int caught = 0;
 
                 printf("\nA wild %s appeared!\n", wildName);
                 while(hp > 0 && wildHp > 0){
@@ -277,6 +283,8 @@ int main() {
                     }
 
                     printf("5) Run\n");
+                    printf("6) Throw Pokeball (%d remaining)\n", pokeballs);
+
                     printf("Choose action: ");
                     scanf("%d", &battleChoice);
                     if (battleChoice >= 1 && battleChoice <= 4) {
@@ -306,9 +314,41 @@ int main() {
                     else if (battleChoice == 5) {
                         printf("Got away safely!\n");
                         break;
+                    }else if (battleChoice == 6){
+                        if (partyCount >= MAX_PARTY){
+                            printf("Your Pokemon party is full!\n");
+                            continue;
+                        }
+                        if (pokeballs <= 0){
+                            printf("You have no Pokeballs left!\n");
+                            continue;
+                        }
+                        pokeballs--;
+                        printf("You threw a Pokeball at %s!\n", wildName);
+
+                        int catchChance = 100 - (wildHp * 80 / wildMaxHp);
+                        int catchRoll = rand() % 100;
+
+                        if (catchRoll < catchChance){
+                            printf("Gotcha! %s was caught!\n", wildName);
+                            strcpy(party[partyCount].name, wildName);
+                            party[partyCount].hp = wildHp;
+                            party[partyCount].maxHp = wildMaxHp;
+                            party[partyCount].atk = wildAtk;
+                            partyCount++;
+                            caught = 1;
+                            printf("%s was added to your party!\n", wildName);
+                            break;
+                        } else{
+                            printf("Oh no! %s broke free!\n", wildName);
+                            hp -= wildAtk;
+                            printf("%s attacked for %d damge!\n", wildName, wildAtk);
+                        }
                     }
                 }
-                if (wildHp <= 0){
+                if (caught == 1){
+                    printf("Pokemon succesfully captured\n");
+                }else if (wildHp <= 0){
                     wins++;
                     printf("YOu defeated %s! Total Wins: %d\n", wildName, wins);
                 }
@@ -316,10 +356,8 @@ int main() {
                     printf("Your pokemon has fainted! Game over.\n");
                     break;
                 }
-
             }
         }
-
     }
     return 0;
 }
