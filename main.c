@@ -141,7 +141,7 @@ int switchPokemon(Pokemon party[], int partyCount, int activePokemon){
 
 char map[ROWS][COLUMN] = {
     {'#','#','#','#','#','#','#','#','#','#'},
-    {'#','.','.','.','.','.','.','.','L','#'},
+    {'#','.','.','.','.','.','.','.','R','#'},
     {'#','.','C','.','.','^','^','^','.','#'},
     {'#','.','.','.','.','^','^','^','^','#'},
     {'#','.','^','.','.','^','^','^','.','#'},
@@ -306,9 +306,13 @@ int main() {
                 pX = newX;
                 pY = newY;
             } 
-            if (destination == 'L' && rivalDefeated == 1) {
+            if (destination == 'R' && rivalDefeated == 1) {
                 printf("%s: You've already beaten me!\n", rivalName);
-            } 
+            } else if (destination == 'R' && partyCount < 2) {
+                printf("%s: You're not ready to battle me yet!\n", rivalName);
+                printf("%s: Come back when you have at least 2 Pokemon!\n", rivalName);
+                printf("Your current Pokemon: %d/2\n", partyCount);
+            }
             if (destination == 'C') {
                 printf("Welcome to our Pokemon Center!\nWe heal your Pokemon back to perfect health!\nShall we heal your Pokemon");
                 printf("Ok. I'll take your Pokemon for a few seconds\n");
@@ -319,8 +323,8 @@ int main() {
                 maxHp = party[activePokemon].maxHp;
                 printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!\n");
             } 
-            if ((destination == '^' && rand() % 100 < 40) || (destination == 'L' && rivalDefeated == 0)){
-                int isRivalBattle = (destination == 'L');
+            if ((destination == '^' && rand() % 100 < 40) || (destination == 'R' && rivalDefeated == 0 && partyCount >= 2)){
+                int isRivalBattle = (destination == 'R');
 
                 char wildName[32];
 
