@@ -1,10 +1,47 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <string.h>
 
 #define ROWS 11
 #define COLUMN 10
+#define MAX_PARTY 6
 
+int activePokemon = 0;
+
+typedef struct {
+    char name[32];
+    int hp;
+    int maxHp;
+    int atk;
+} Pokemon;
+
+void getMoves(char name[], char moves[4][32], int damage[4]) {
+
+    if (strcmp(name, "Bulbasaur") == 0) {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "Vine Whip");
+        strcpy(moves[2], "Razor Leaf");
+        strcpy(moves[3], "Seed Bomb");
+    }
+    else if (strcmp(name, "Charmander") == 0) {
+        strcpy(moves[0], "Scratch");
+        strcpy(moves[1], "Ember");
+        strcpy(moves[2], "Dragon Rage");
+        strcpy(moves[3], "Flamethrower");
+    }
+    else if (strcmp(name, "Squirtle") == 0) {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "Water Gun");
+        strcpy(moves[2], "Bite");
+        strcpy(moves[3], "Hydro Pump");
+    }
+
+    damage[0] = 15;
+    damage[1] = 20;
+    damage[2] = 25;
+    damage[3] = 30;
+}
 char map[ROWS][COLUMN] = {
     {'#','#','#','#','#','#','#','#','#','#'},
     {'#','.','.','.','.','.','.','.','L','#'},
@@ -23,11 +60,20 @@ char map[ROWS][COLUMN] = {
 int main() {
     char playerName[32];
     char rivalName[32];
+
     int pX = 1;
     int pY = 9;
+
+    int hp = 100;
+    int maxHp = 100;
+    int atk= 20;
+    int wins = 0;
+
+    int partyCount = 0;
     char walkInput; 
     int mainMenu;
     int pokeChoice;
+    Pokemon party[MAX_PARTY];
 
     printf("MAIN MENU\n1) START GAME\n2) LOAD GAME\n3) QUIT GAME\n");
     scanf("%d", &mainMenu);
@@ -49,33 +95,38 @@ int main() {
         if(pokeChoice == 1){ 
             printf("Proffesor Oak: This POKEMON is really energetic!\n");
             printf("%s: I'll take this one, then!\n", rivalName);
+            strcpy(party[0].name, "Bulbasaur");
         }
         else if(pokeChoice == 2){
             printf("Proffesor Oak: This POKEMON is really energetic!\n");
             printf("%s: I'll take this one, then\n!", rivalName);
+            strcpy(party[0].name, "Charmander");
         }
         else if(pokeChoice == 3){
             printf("Proffesor Oak: This POKEMON is really energetic!\n");
             printf("%s: I'll take this one, then!\n", rivalName);
+            strcpy(party[0].name, "Squirtle");
         }else{
-            printf("???");
+            printf("INVALID STARTER");
+            return 0;
         }
+        party[0].hp = hp;
+        party[0].maxHp = maxHp;
+        party[0].atk = atk;
+
+        partyCount = 1;
+        printf("You received %s and 10 Poke Balls!\n", party[0].name);
     }
     else if(mainMenu == 2){
-        printf("not yet");
+        printf("not yet\n");
     }
     else if(mainMenu == 3){
-        printf("not yet");
+        printf("Thanks for playing!\n");
         return 0;
     }
     else{
-        printf("invalid menu");
+        printf("invalid menu\n");
     }
-
-
-
-
-
 
 
     while(1){
@@ -91,6 +142,7 @@ int main() {
             printf("\n");
         }
 
+        printf("HP: %d/%d | ATK: %d | Wins: %d\n", hp, maxHp, atk, wins);
         printf("P = Player . = grass ^ = Tall grass(Wild Pokemon) W = water L = Leader C = Poke-center\n");
         printf("Enter Movement: ");
         scanf(" %c", &walkInput);
@@ -126,9 +178,9 @@ int main() {
             } else if (destination == 'C') {
                 printf("Welcome to our Pokemon Center!\nWe heal your Pokemon back to perfect health!\nShall we heal your Pokemon");
                 printf("Ok. I'll take your Pokemon for a few seconds");
-                printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!")
+                printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!");
             } else if (destination == '^' && rand() % 100 < 40){
-                printf("Wild Pokemon")
+                printf("Wild Pokemon");
             }
 
         }
