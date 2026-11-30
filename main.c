@@ -38,9 +38,6 @@ typedef struct {
     int rivalDefeated;
     char rivalPokemon[32];
 
-    int historyCount;
-    char commandHistory[MAX_HISTORY];
-
 } SaveData;
 
 void saveGame(SaveData *data) {
@@ -51,6 +48,9 @@ void saveGame(SaveData *data) {
         printf("Failed to save game!\n");
         return;
     }
+    fwrite(data, sizeof(SaveData), 1, file);
+    fclose(file);
+    
     printf("\nGame saved successfully!\n");
 }
 
@@ -320,14 +320,11 @@ int main() {
     }
     else if(mainMenu == 2){
         SaveData data;
-
         if (loadGame(&data) == 0) {
             return 0;
         }
-
         strcpy(playerName, data.playerName);
         strcpy(rivalName, data.rivalName);
-
 
         pX = data.pX;
         pY = data.pY;
@@ -427,8 +424,8 @@ int main() {
 
             party[activePokemon].hp = hp;
 
-        strcpy(data.playerName, playerName);
-        strcpy(data.rivalName, rivalName);
+            strcpy(data.playerName, playerName);
+            strcpy(data.rivalName, rivalName);
 
             data.pX = pX;
             data.pY = pY;
@@ -437,7 +434,6 @@ int main() {
 
             data.partyCount = partyCount;
             data.activePokemon = activePokemon;
-
             for (int i = 0; i < partyCount; i++) {
                 data.party[i] = party[i];
             }
@@ -550,7 +546,7 @@ int main() {
                     if (isRivalBattle == 0) {
 
                         printf("5) Run\n");
-                        printf("6) Throw Poke Ball (%d remaining)\n",pokeballs);
+                        printf("6) ThrowS Poke Ball (%d remaining)\n",pokeballs);
 
                     } else {
 
