@@ -421,7 +421,40 @@ int main() {
                             printf("%s attacked your new Pokemon for %d damage!\n", wildName, wildAtk);
                         }
                     }
-                    
+                    if (hp < 0) {
+                        hp = 0;
+                    }
+
+                    party[activePokemon].hp = hp;
+
+                    if (hp <= 0) {
+
+                        printf("%s fainted!\n",
+                        party[activePokemon].name);
+
+                        int availablePokemon = 0;
+
+                        for (int i = 0; i < partyCount; i++) {
+                            if (party[i].hp > 0) {
+                                availablePokemon++;
+                            }
+                        }
+
+                        if (availablePokemon == 0) {
+                            break;
+                        }
+
+                        printf("Choose another Pokemon!\n");
+
+                        do {
+                            activePokemon = switchPokemon(party, partyCount, activePokemon);
+                        } while (party[activePokemon].hp <= 0);
+
+                        hp = party[activePokemon].hp;
+                        maxHp = party[activePokemon].maxHp;
+                        atk = party[activePokemon].atk;
+                    }
+                    party[activePokemon].hp = hp;
                 }
                 if (caught == 1){
                     printf("Pokemon succesfully captured\n");
