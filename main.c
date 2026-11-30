@@ -36,6 +36,48 @@ void getMoves(char name[], char moves[4][32], int damage[4]) {
         strcpy(moves[2], "Bite");
         strcpy(moves[3], "Hydro Pump");
     }
+    else if (strcmp(name, "Pikachu") == 0) {
+        strcpy(moves[0], "Quick Attack");
+        strcpy(moves[1], "Thunder Shock");
+        strcpy(moves[2], "Electro Ball");
+        strcpy(moves[3], "Thunderbolt");
+    }
+    else if (strcmp(name, "Pidgey") == 0) {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "Gust");
+        strcpy(moves[2], "Quick Attack");
+        strcpy(moves[3], "Wing Attack");
+    }
+    else if (strcmp(name, "Rattata") == 0) {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "Quick Attack");
+        strcpy(moves[2], "Bite");
+        strcpy(moves[3], "Hyper Fang");
+    }
+    else if (strcmp(name, "Caterpie") == 0) {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "String Shot");
+        strcpy(moves[2], "Bug Bite");
+        strcpy(moves[3], "Snore");
+    }
+    else if (strcmp(name, "Weedle") == 0) {
+        strcpy(moves[0], "Poison Sting");
+        strcpy(moves[1], "String Shot");
+        strcpy(moves[2], "Bug Bite");
+        strcpy(moves[3], "Tackle");
+    }
+    else if (strcmp(name, "Oddish") == 0) {
+        strcpy(moves[0], "Absorb");
+        strcpy(moves[1], "Acid");
+        strcpy(moves[2], "Mega Drain");
+        strcpy(moves[3], "Razor Leaf");
+    }
+    else {
+        strcpy(moves[0], "Tackle");
+        strcpy(moves[1], "Scratch");
+        strcpy(moves[2], "Quick Attack");
+        strcpy(moves[3], "Headbutt");
+    }
 
     damage[0] = 15;
     damage[1] = 20;
@@ -74,6 +116,7 @@ int main() {
     int mainMenu;
     int pokeChoice;
     Pokemon party[MAX_PARTY];
+    srand(time(NULL));
 
     printf("MAIN MENU\n1) START GAME\n2) LOAD GAME\n3) QUIT GAME\n");
     scanf("%d", &mainMenu);
@@ -152,7 +195,8 @@ int main() {
 
         if(walkInput == 'w' || walkInput == 'W'){
             newY--;
-        }else if (walkInput == 's' || walkInput == 'S') {
+        }
+        else if (walkInput == 's' || walkInput == 'S') {
             newY++;
         }
         else if (walkInput == 'a' || walkInput == 'A') {
@@ -180,26 +224,97 @@ int main() {
             continue;
         }
 
-        if (newX >= 0 && newX < COLUMN &&
-        newY >= 0 && newY < ROWS) {
+        if (newX >= 0 && newX < COLUMN && newY >= 0 && newY < ROWS) {
 
             char destination = map[newY][newX];
 
             if (destination != '#' && destination != 'W') {
-
                 pX = newX;
                 pY = newY;
-            } else if (destination == 'L') {
+            } 
+            if (destination == 'L') {
                 printf("\nyour rival ig!\n");
-            } else if (destination == 'C') {
+            } 
+            if (destination == 'C') {
                 printf("Welcome to our Pokemon Center!\nWe heal your Pokemon back to perfect health!\nShall we heal your Pokemon");
                 printf("Ok. I'll take your Pokemon for a few seconds");
                 printf("Thank you for waiting! We've restored your Pokemon to full health\nWe hope to see you again!");
-            } else if (destination == '^' && rand() % 100 < 40){
-                printf("Wild Pokemon");
-            }
+            } 
+            if (destination == '^' && rand() % 100 < 40){
 
+                char wildPokemon[][32] = {
+                    "Pidgey",
+                    "Rattata",
+                    "Caterpie",
+                    "Pikachu",
+                    "Weedle",
+                    "Oddish"
+                };
+
+                int wildIndex = rand() % 6;
+
+                char wildName[32];
+                strcpy(wildName, wildPokemon[wildIndex]);
+
+                int wildMaxHp = 50;
+                int wildHp = wildMaxHp;
+                int wildAtk = 15;
+                int battleChoice = 0;
+
+                printf("\nA wild %s appeared!\n", wildName);
+                while(hp > 0 && wildHp > 0){
+                    char moves[4][32];
+                    int moveDamage[4];
+                    getMoves(party[activePokemon].name, moves, moveDamage);
+                    printf("\n%s HP: %d/%d | %s HP: %d/%d\n", party[activePokemon].name, hp, maxHp, wildName, wildHp, wildMaxHp);
+                    for (int i = 0; i < 4; i++) {
+                        printf("%d) %s\n", i + 1, moves[i]);
+                    }
+
+                    printf("5) Run\n");
+                    printf("Choose action: ");
+                    scanf("%d", &battleChoice);
+                    if (battleChoice >= 1 && battleChoice <= 4) {
+
+                        int damage = moveDamage[battleChoice - 1];
+
+                        printf("%s used %s!\n", party[activePokemon].name, moves[battleChoice - 1]);
+                        if (rand() % 4 == 0) {
+                            damage *= 2;
+                            printf("A critical hit!\n");
+                        }
+                        wildHp -= damage;
+                        if (wildHp < 0) {
+                            wildHp = 0;
+                        }
+                        printf("It dealt %d damage!\n", damage);
+                        if (wildHp > 0) {
+                            if (strcmp(moves[battleChoice - 1], "Sleep Powder") == 0) {
+                                    printf("%s fell asleep!\n", wildName);
+                            } else{
+                                hp -= wildAtk;
+
+                                printf("%s attacked for %d damage!\n", wildName, wildAtk);
+                            }
+                        }
+                    } 
+                    else if (battleChoice == 5) {
+                            printf("Got away safely!\n");
+                            break;
+                    }
+                }
+                if (wildHp <= 0){
+                    wins++;
+                    printf("YOu defeated %s! Total Wins: %d\n", wildName, wins);
+                }
+                else if (hp <= 0){
+                    printf("Your pokemon has fainted! Game over.\n");
+                    break;
+                }
+
+            }
         }
+
     }
     return 0;
 }
