@@ -160,8 +160,24 @@ int main() {
         }
         else if (walkInput == 'd' || walkInput == 'D') {
             newX++;
-        }else if (walkInput == 'q' || walkInput == 'Q') {
-            break;
+        }
+        else if (walkInput == '3') {
+            
+            int exitChoice;
+
+            printf("\nAny unsaved progress will be lost!\n");
+            printf("1) Exit Game\n");
+            printf("2) Continue Playing\n");
+
+            printf("Choose option: ");
+            scanf("%d", &exitChoice);
+
+            if (exitChoice == 1) {
+                printf("Thank you for playing!\n");
+                break;
+            }
+
+            continue;
         }
 
         if (newX >= 0 && newX < COLUMN &&
