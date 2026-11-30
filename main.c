@@ -226,7 +226,13 @@ int main() {
             continue;
         }
         else if (walkInput == 'b' || walkInput == 'B'){
-
+            party[0].hp = hp;
+            for (int i = 0; i < partyCount; i++){
+                printf("%d) %s | HP: %d/%d | ATK: %d\n", i+1, party[i].name, party[i].hp, party[i].maxHp, party[i].atk);
+            }
+            printf("\nPokemon: %d/%d\n", partyCount, MAX_PARTY);
+            printf("Poke Balls: %d\n\n", pokeballs);
+            continue;
         }
 
         if (newX >= 0 && newX < COLUMN && newY >= 0 && newY < ROWS) {
